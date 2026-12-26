@@ -50,7 +50,12 @@ for (const name of ['signal', 'force-after'] as const) {
 
 const options: StopOptions = {};
 if (values.signal) options.signal = values.signal.toUpperCase().replace(/^(?!SIG)/, 'SIG') as NodeJS.Signals;
-if (values['force-after']) options.forceAfter = Number(values['force-after']);
+if (values['force-after']) {
+  options.forceAfter = Number(values['force-after']);
+  if (!(options.forceAfter >= 0)) {
+    fail(`treestop: --force-after must be 0 or a positive number, not "${values['force-after']}".`);
+  }
+}
 
 await Promise.all(
   [...new Set(positionals.map(Number))].map(async (pid) => {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A wrong `--force-after` gives one error with the name of the option. Before, the error came once for each process and named the JavaScript option.
 - A process ID that is given twice is handled and reported once.
 - The command checks all process IDs before it stops anything. Before, `treestop 0 12345` stopped 12345 and then reported wrong usage.
 
