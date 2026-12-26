@@ -173,7 +173,9 @@ test('command line', async () => {
   assert.equal(cli('abc')[0], 2);
   assert.deepEqual(cli('99999999', '0'), [2, 'treestop: 0 is not a process ID above 1.\n']);
   assert.equal(cli('99999', '--nope')[0], 2);
-  assert.equal(cli('99999', '-s', 'nope')[0], 2);
+  assert.deepEqual(cli('99999998', '99999999', '-s', 'nope'), [2, 'treestop: unknown signal nope.\n']);
+  assert.equal(cli('99999999', '-s', '999')[0], 2);
+  for (const signal of ['9', 'kill', 'SIGKILL']) assert.equal(cli('99999999', '-s', signal)[0], 1);
   const message = 'treestop: --force-after must be 0 or a positive number, not "abc".\n';
   assert.deepEqual(cli('99999998', '99999999', '-f', 'abc'), [2, message]);
   for (const option of ['--signal', '--force-after']) {
