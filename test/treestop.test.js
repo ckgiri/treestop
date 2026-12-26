@@ -174,6 +174,8 @@ test('command line', async () => {
   assert.deepEqual(cli('99999999', '0'), [2, 'treestop: 0 is not a process ID above 1.\n']);
   assert.equal(cli('99999', '--nope')[0], 2);
   assert.equal(cli('99999', '-s', 'nope')[0], 2);
+  const message = 'treestop: --force-after must be 0 or a positive number, not "abc".\n';
+  assert.deepEqual(cli('99999998', '99999999', '-f', 'abc'), [2, message]);
   for (const option of ['--signal', '--force-after']) {
     for (const value of ['', ' ']) {
       assert.deepEqual(cli('99999', `${option}=${value}`), [2, `treestop: ${option} needs a value.\n`]);
