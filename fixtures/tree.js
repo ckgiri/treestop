@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export const isWindows = process.platform === 'win32';
@@ -8,7 +9,8 @@ const node = fileURLToPath(new URL('node.js', import.meta.url));
 export function isRunning(pid) {
   try {
     process.kill(pid, 0);
-    return true;
+    // In a container without an init process, ended processes stay listed with the state "Z".
+    return !existsSync(`/proc/${pid}/status`) || !/^State:\s+Z/m.test(readFileSync(`/proc/${pid}/status`, 'utf8'));
   } catch {
     return false;
   }
