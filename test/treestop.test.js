@@ -168,6 +168,7 @@ test('command line', async () => {
   assert.deepEqual(output.trim().split('\n').sort(), [a, b].map((tree) => `${tree.child.pid}: ${word}`).sort());
   await gone([...a.pids, ...b.pids]);
   assert.deepEqual(cli(String(a.pids[0])), [1, `${a.pids[0]}: not running\n`]);
+  assert.deepEqual(cli('99999999', '99999999'), [1, '99999999: not running\n']);
   assert.equal(cli()[0], 2);
   assert.equal(cli('abc')[0], 2);
   assert.deepEqual(cli('99999999', '0'), [2, 'treestop: 0 is not a process ID above 1.\n']);
