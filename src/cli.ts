@@ -39,8 +39,9 @@ if (values.help) {
   process.exit();
 }
 if (positionals.length === 0) fail(HELP);
-const wrong = positionals.find((pid) => !/^\d+$/.test(pid));
-if (wrong !== undefined) fail(`treestop: ${wrong} is not a process ID.`);
+// Checked before anything is stopped, so that a typing mistake does not end half of the processes.
+const wrong = positionals.find((pid) => !/^\d+$/.test(pid) || !Number.isSafeInteger(Number(pid)) || Number(pid) <= 1);
+if (wrong !== undefined) fail(`treestop: ${wrong} is not a process ID above 1.`);
 
 // An unset shell variable gives an empty value, and Number(' ') is 0, which would kill at once.
 for (const name of ['signal', 'force-after'] as const) {
