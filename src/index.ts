@@ -1,4 +1,5 @@
 import { constants } from 'node:os';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { stopUnix, stopUnixSync } from './unix.js';
 import { stopWindows, stopWindowsSync } from './windows.js';
 
@@ -46,6 +47,12 @@ function checkSignal(signal: NodeJS.Signals): NodeJS.Signals {
   return signal;
 }
 
+/** Node.js learns about the end of a child process a moment later, and then sets its `exitCode` or `signalCode`. */
+async function settle(target: Target): Promise<void> {
+  if (typeof target !== 'object') return;
+  for (let i = 0; i < 100 && target.exitCode === null && target.signalCode === null; i++) await sleep(5);
+}
+
 /** Stops a process and all processes below it. Resolves when all of them are gone. */
 export async function stopTree(target: Target, options: StopOptions = {}): Promise<StopResult> {
   const pid = pidOf(target);
@@ -55,9 +62,13 @@ export async function stopTree(target: Target, options: StopOptions = {}): Promi
     throw new TypeError('treestop: forceAfter must be 0 or a positive number.');
   }
   if (pid === undefined) return { found: false, forced: false };
-  if (process.platform !== 'win32') return stopUnix(pid, signal, forceAfter);
-  const found = await stopWindows(pid);
-  return { found, forced: found };
+  let result: StopResult;
+  if (process.platform === 'win32') {
+    const found = await stopWindows(pid);
+    result = { found, forced: found };
+  } else result = await stopUnix(pid, signal, forceAfter);
+  await settle(target);
+  return result;
 }
 
 /**

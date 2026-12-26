@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
 import original from 'tree-kill';
@@ -11,10 +13,15 @@ for (const [name, kill] of [
 ]) {
   const run = (...args) => new Promise((resolve) => kill(...args, (error) => resolve(error)));
 
-  test(`${name}: stops a tree`, async () => {
+  // tree-kill needs a ps command that Alpine does not have, and leaves the children running there.
+  const skip = kill === original && existsSync('/etc/alpine-release');
+
+  test(`${name}: stops a tree`, { skip }, async () => {
     for (const args of [[], ['SIGKILL']]) {
       const { child, pids } = await startTree(1);
+      const exit = once(child, 'exit');
       assert.ok(!(await run(String(child.pid), ...args)));
+      await exit;
       for (let i = 0; i < 100 && pids.some(isRunning); i++) await sleep(50);
       assert.deepEqual(pids.filter(isRunning), []);
       if (!isWindows) assert.equal(child.signalCode, args[0] ?? 'SIGTERM');

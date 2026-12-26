@@ -32,6 +32,7 @@ test('all processes are gone when the promise resolves, and others stay', async 
   assert.deepEqual(running(tree.pids), []);
   assert.deepEqual(running(other.pids), other.pids);
   assert.equal((await stopTree(other.child)).found, true);
+  assert.ok(isWindows ? other.child.exitCode !== null : other.child.signalCode === 'SIGTERM');
   assert.deepEqual(await stopTree(other.pids[0]), { found: false, forced: false });
 });
 
