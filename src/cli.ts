@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { constants } from 'node:os';
 import { parseArgs } from 'node:util';
 import { stopTree, type StopOptions } from './index.js';
 
@@ -6,7 +7,7 @@ const HELP = `Usage: treestop <pid...> [options]
 
 Stops processes and all their child processes.
 
-  -s, --signal <name>      Signal to send first (default: SIGTERM)
+  -s, --signal <name>      Signal to send first, by name or number (default: SIGTERM)
   -f, --force-after <ms>   Send SIGKILL after this time (default: 5000)
   -h, --help               Show this help
 
@@ -49,7 +50,12 @@ for (const name of ['signal', 'force-after'] as const) {
 }
 
 const options: StopOptions = {};
-if (values.signal) options.signal = values.signal.toUpperCase().replace(/^(?!SIG)/, 'SIG') as NodeJS.Signals;
+if (values.signal) {
+  const names = Object.keys(constants.signals) as NodeJS.Signals[];
+  const name = values.signal.toUpperCase().replace(/^(?!SIG)/, 'SIG');
+  options.signal = names.find((key) => key === name || String(constants.signals[key]) === values.signal);
+  if (!options.signal) fail(`treestop: unknown signal ${values.signal}.`);
+}
 if (values['force-after']) {
   options.forceAfter = Number(values['force-after']);
   if (!(options.forceAfter >= 0)) {
