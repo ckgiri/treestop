@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Paused processes, for example after Ctrl+Z, can clean up too. Before, they did not react to the signal and were killed after `forceAfter`.
 - `--version` shows the version.
 - `--signal` also takes numbers, such as 9, as the `kill` command does. An unknown signal is reported once.
 - A wrong `--force-after` gives one error with the name of the option. Before, the error came once for each process and named the JavaScript option.

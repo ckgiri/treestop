@@ -57,6 +57,14 @@ test('processes get time to clean up', { skip: isWindows }, async () => {
   assert.equal(output().match(/clean/g).length, pids.length);
 });
 
+test('paused processes also get time to clean up', { skip: isWindows }, async () => {
+  const { child, pids, output } = await start(1, 'tidy');
+  for (const pid of pids) process.kill(pid, 'SIGSTOP');
+  assert.deepEqual(await stopTree(child, { forceAfter: 3000 }), { found: true, forced: false });
+  await sleep(50);
+  assert.equal(output().match(/clean/g).length, pids.length);
+});
+
 test('processes that ignore the signal are killed after forceAfter', { skip: isWindows }, async () => {
   const { child, pids } = await start(1, 'stubborn');
   const time = Date.now();
