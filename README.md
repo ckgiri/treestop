@@ -64,6 +64,12 @@ npx treestop 12345
 npx treestop 12345 12346 --signal SIGINT --force-after 2000
 ```
 
+| Exit code | Meaning                                                    |
+| --------- | ---------------------------------------------------------- |
+| 0         | All processes were stopped                                 |
+| 1         | A process was not running, or could not be stopped         |
+| 2         | Wrong usage, such as an unknown option. Nothing is stopped |
+
 ## Good to know
 
 - Windows has no signal that asks a process to end, so treestop ends the tree at once with `taskkill`. The options have no effect there.
