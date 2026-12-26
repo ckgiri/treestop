@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { constants } from 'node:os';
 import { parseArgs } from 'node:util';
 import { stopTree, type StopOptions } from './index.js';
@@ -9,6 +10,7 @@ Stops processes and all their child processes.
 
   -s, --signal <name>      Signal to send first, by name or number (default: SIGTERM)
   -f, --force-after <ms>   Send SIGKILL after this time (default: 5000)
+  -v, --version            Show the version
   -h, --help               Show this help
 
 Exit codes: 0 stopped, 1 not running or not stopped, 2 wrong usage.
@@ -26,6 +28,7 @@ function readArguments() {
       options: {
         signal: { type: 'string', short: 's' },
         'force-after': { type: 'string', short: 'f' },
+        version: { type: 'boolean', short: 'v' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -37,6 +40,11 @@ function readArguments() {
 const { values, positionals } = readArguments();
 if (values.help) {
   console.log(HELP);
+  process.exit();
+}
+if (values.version) {
+  const manifest = readFileSync(new URL('../package.json', import.meta.url), 'utf8');
+  console.log((JSON.parse(manifest) as { version: string }).version);
   process.exit();
 }
 if (positionals.length === 0) fail(HELP);
