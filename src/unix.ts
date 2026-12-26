@@ -60,7 +60,11 @@ export async function stopUnix(pid: number, signal: NodeJS.Signals, forceAfter: 
   let forced = signal === 'SIGKILL';
   const running = follow(members, table);
   if (forced) killNow(members);
-  else send(running, signal);
+  else {
+    send(running, signal);
+    // A paused process, for example after Ctrl+Z, handles the signal only when it continues.
+    send(running, 'SIGCONT');
+  }
 
   let deadline = Date.now() + (forced ? KILL_WAIT : forceAfter);
   for (let delay = 10; ; delay = Math.min(delay * 1.5, 200)) {
