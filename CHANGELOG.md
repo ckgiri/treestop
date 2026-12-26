@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
 - The `treestop` command rejects an empty `--signal` or `--force-after`. Before, an empty value was ignored, and a blank `--force-after` killed the processes at once.
 

@@ -1,6 +1,6 @@
 {
   "name": "treestop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Stops a process and all its child processes, and waits until they are gone. Works on Windows, macOS, Linux and Alpine. Typed, zero dependencies. Replaces tree-kill.",
   "keywords": [
     "tree-kill",
