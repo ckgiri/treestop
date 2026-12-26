@@ -170,6 +170,7 @@ test('command line', async () => {
   assert.deepEqual(cli(String(a.pids[0])), [1, `${a.pids[0]}: not running\n`]);
   assert.equal(cli()[0], 2);
   assert.equal(cli('abc')[0], 2);
+  assert.deepEqual(cli('99999999', '0'), [2, 'treestop: 0 is not a process ID above 1.\n']);
   assert.equal(cli('99999', '--nope')[0], 2);
   assert.equal(cli('99999', '-s', 'nope')[0], 2);
   for (const option of ['--signal', '--force-after']) {

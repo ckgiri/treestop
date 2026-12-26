@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The command checks all process IDs before it stops anything. Before, `treestop 0 12345` stopped 12345 and then reported wrong usage.
+
 ## 1.0.1
 
 - The `treestop` command rejects an empty `--signal` or `--force-after`. Before, an empty value was ignored, and a blank `--force-after` killed the processes at once.
