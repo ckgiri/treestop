@@ -42,6 +42,11 @@ if (positionals.length === 0) fail(HELP);
 const wrong = positionals.find((pid) => !/^\d+$/.test(pid));
 if (wrong !== undefined) fail(`treestop: ${wrong} is not a process ID.`);
 
+// An unset shell variable gives an empty value, and Number(' ') is 0, which would kill at once.
+for (const name of ['signal', 'force-after'] as const) {
+  if (values[name]?.trim() === '') fail(`treestop: --${name} needs a value.`);
+}
+
 const options: StopOptions = {};
 if (values.signal) options.signal = values.signal.toUpperCase().replace(/^(?!SIG)/, 'SIG') as NodeJS.Signals;
 if (values['force-after']) options.forceAfter = Number(values['force-after']);

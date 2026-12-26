@@ -172,5 +172,10 @@ test('command line', async () => {
   assert.equal(cli('abc')[0], 2);
   assert.equal(cli('99999', '--nope')[0], 2);
   assert.equal(cli('99999', '-s', 'nope')[0], 2);
+  for (const option of ['--signal', '--force-after']) {
+    for (const value of ['', ' ']) {
+      assert.deepEqual(cli('99999', `${option}=${value}`), [2, `treestop: ${option} needs a value.\n`]);
+    }
+  }
   assert.match(cli('--help')[1], /Usage/);
 });
