@@ -53,9 +53,9 @@ if (values.signal) options.signal = values.signal.toUpperCase().replace(/^(?!SIG
 if (values['force-after']) options.forceAfter = Number(values['force-after']);
 
 await Promise.all(
-  positionals.map(async (pid) => {
+  [...new Set(positionals.map(Number))].map(async (pid) => {
     try {
-      const { found, forced } = await stopTree(Number(pid), options);
+      const { found, forced } = await stopTree(pid, options);
       if (found) console.log(`${pid}: ${forced ? 'stopped by force' : 'stopped'}`);
       else {
         console.error(`${pid}: not running`);
