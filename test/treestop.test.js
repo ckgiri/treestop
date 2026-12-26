@@ -184,4 +184,5 @@ test('command line', async () => {
     }
   }
   assert.match(cli('--help')[1], /Usage/);
+  assert.match(cli('--version')[1], /^\d+\.\d+\.\d+\n$/);
 });
