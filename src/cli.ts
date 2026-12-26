@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import { stopTree, type StopOptions } from './index.js';
+
+const HELP = `Usage: treestop <pid...> [options]
+
+Stops processes and all their child processes.
+
+  -s, --signal <name>      Signal to send first (default: SIGTERM)
+  -f, --force-after <ms>   Send SIGKILL after this time (default: 5000)
+  -h, --help               Show this help
+
+Exit codes: 0 stopped, 1 not running or not stopped, 2 wrong usage.
+Windows ends processes at once, so both options have no effect there.`;
+
+function fail(message: string): never {
+  console.error(message);
+  process.exit(2);
+}
+
+function readArguments() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: {
+        signal: { type: 'string', short: 's' },
+        'force-after': { type: 'string', short: 'f' },
+        help: { type: 'boolean', short: 'h' },
+      },
+    });
+  } catch (error) {
+    return fail(`treestop: ${(error as Error).message}`);
+  }
+}
+
+const { values, positionals } = readArguments();
+if (values.help) {
+  console.log(HELP);
+  process.exit();
+}
+if (positionals.length === 0) fail(HELP);
+const wrong = positionals.find((pid) => !/^\d+$/.test(pid));
+if (wrong !== undefined) fail(`treestop: ${wrong} is not a process ID.`);
+
+const options: StopOptions = {};
+if (values.signal) options.signal = values.signal.toUpperCase().replace(/^(?!SIG)/, 'SIG') as NodeJS.Signals;
+if (values['force-after']) options.forceAfter = Number(values['force-after']);
+
+await Promise.all(
+  positionals.map(async (pid) => {
+    try {
+      const { found, forced } = await stopTree(Number(pid), options);
+      if (found) console.log(`${pid}: ${forced ? 'stopped by force' : 'stopped'}`);
+      else {
+        console.error(`${pid}: not running`);
+        process.exitCode ??= 1;
+      }
+    } catch (error) {
+      console.error(`${pid}: ${(error as Error).message.replace('treestop: ', '')}`);
+      process.exitCode = error instanceof TypeError ? 2 : 1;
+    }
+  }),
+);
