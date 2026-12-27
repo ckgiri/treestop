@@ -64,6 +64,8 @@ npx treestop 12345
 npx treestop 12345 12346 --signal SIGINT --force-after 2000
 ```
 
+`--signal` takes a name or a number, such as `SIGINT`, `int` or `2`. `npx treestop --help` lists all options.
+
 | Exit code | Meaning                                                    |
 | --------- | ---------------------------------------------------------- |
 | 0         | All processes were stopped                                 |
@@ -72,6 +74,7 @@ npx treestop 12345 12346 --signal SIGINT --force-after 2000
 
 ## Good to know
 
+- Paused processes, for example after Ctrl+Z, are continued so that they can clean up before they end.
 - Windows has no signal that asks a process to end, so treestop ends the tree at once with `taskkill`. The options have no effect there.
 - A process is found through its parent. One whose parent ended before the call no longer belongs to the tree and keeps running.
 - Docker containers started by a command are not its child processes. Stop them with `docker stop`.
