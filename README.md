@@ -51,7 +51,7 @@ import { stopTreeSync } from 'treestop';
 process.on('exit', () => stopTreeSync(server));
 ```
 
-Node.js does not run exit handlers when a signal such as Ctrl+C ends the program, unless you handle that signal: 
+Node.js does not run exit handlers when a signal such as Ctrl+C ends the program, unless you handle that signal:
 
 ```js
 process.on('SIGINT', () => process.exit(130));
