@@ -66,6 +66,8 @@ npx treestop 12345 12346 --signal SIGINT --force-after 2000
 
 `--signal` takes a name or a number, such as `SIGINT`, `int` or `2`. `npx treestop --help` lists all options.
 
+To find a process ID, open the Details tab of Task Manager on Windows, or run `pgrep -fl node` on macOS and Linux.
+
 | Exit code | Meaning                                                    |
 | --------- | ---------------------------------------------------------- |
 | 0         | All processes were stopped                                 |
