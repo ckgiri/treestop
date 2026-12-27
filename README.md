@@ -79,7 +79,7 @@ npx treestop 12345 12346 --signal SIGINT --force-after 2000
 - A process is found through its parent. One whose parent ended before the call no longer belongs to the tree and keeps running.
 - Docker containers started by a command are not its child processes. Stop them with `docker stop`.
 
-## Moving from tree-kill
+## Moving from tree-kill 
 
 Change the import. The arguments stay the same:
 
